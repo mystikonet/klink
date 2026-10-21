@@ -11,8 +11,11 @@ TARGET   := klink
 BUILD    := build
 SOURCES  := src/wiiu build/nimcache
 DATA     :=
-INCLUDES := src/wiiu /opt/nim/lib
+NIM_ROOT ?= /opt/nim
+NIM      ?= $(NIM_ROOT)/bin/nim
+INCLUDES := src/wiiu
 WUT_ROOT := $(DEVKITPRO)/wut
+WUMS_ROOT := $(DEVKITPRO)/wums
 NIM_SOURCE := src/wiiu/plugin.nim
 NIM_FLAGS  := --cpu:powerpc --os:any --mm:arc -d:useMalloc --compileOnly --noMain
 
@@ -23,8 +26,8 @@ ASFLAGS  := -g $(ARCH)
 LDFLAGS  = -g $(ARCH) $(RPXSPECS) -Wl,-Map,$(notdir $*.map) $(WUPSSPECS) \
 		   -Wl,--ignore-unresolved-symbol,__init_wut_stdcpp \
 		   -Wl,--ignore-unresolved-symbol,__fini_wut_stdcpp
-LIBS     := -lwups -lwut
-LIBDIRS  := $(PORTLIBS) $(WUPS_ROOT) $(WUT_ROOT)
+LIBS     := -lwups -lfunctionpatcher -lnotifications -lkernel -lmocha -lwut
+LIBDIRS  := $(PORTLIBS) $(WUPS_ROOT) $(WUMS_ROOT) $(WUT_ROOT) $(WUT_ROOT)/usr
 
 ifeq ($(DEBUG),1)
 CXXFLAGS += -DDEBUG -g
@@ -61,16 +64,16 @@ export OFILES     := $(OFILES_BIN) $(OFILES_SRC)
 export HFILES_BIN := $(addsuffix .h,$(subst .,_,$(BINFILES)))
 export INCLUDE    := $(foreach dir,$(INCLUDES),-I$(TOPDIR)/$(dir)) \
                      $(foreach dir,$(LIBDIRS),-I$(dir)/include) \
-					 -I$(TOPDIR)/$(BUILD) -I/opt/nim/lib
+					 -I$(TOPDIR)/$(BUILD) -I$(NIM_ROOT)/lib
 export LIBPATHS   := $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
 .PHONY: all nim $(BUILD) clean
 
 all: $(BUILD)
 
-nim: $(NIM_SOURCE)
+nim: $(NIM_SOURCE) data/ca.pem
 	@mkdir -p $(BUILD)/nimcache
-	nim c -d:release $(NIM_FLAGS) --nimcache:$(CURDIR)/$(BUILD)/nimcache $(NIM_SOURCE)
+	$(NIM) c -d:release $(NIM_FLAGS) --nimcache:$(CURDIR)/$(BUILD)/nimcache $(NIM_SOURCE)
 
 $(BUILD): nim
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
