@@ -17,13 +17,14 @@ INCLUDES := src/wiiu
 WUT_ROOT := $(DEVKITPRO)/wut
 WUMS_ROOT := $(DEVKITPRO)/wums
 NIM_SOURCE := src/wiiu/plugin.nim
-NIM_FLAGS  := --cpu:powerpc --os:any --mm:arc -d:useMalloc --compileOnly --noMain
+NIM_FLAGS  := --cpu:powerpc --os:any --mm:arc -d:useMalloc -d:noSignalHandler --compileOnly --noMain
 
 CFLAGS   := -g -Wall -O2 -ffunction-sections $(MACHDEP)
 CFLAGS   += $(INCLUDE) -D__WIIU__ -D__WUT__ -D__WUPS__
 CXXFLAGS := $(CFLAGS) -std=c++20
 ASFLAGS  := -g $(ARCH)
-LDFLAGS  = -g $(ARCH) $(RPXSPECS) -Wl,-Map,$(notdir $*.map) $(WUPSSPECS) \
+LDFLAGS  = -g $(ARCH) $(RPXSPECS) -Wl,-Map,$(notdir $*.map) \
+		   -T$(WUMS_ROOT)/share/libkernel.ld $(WUPSSPECS) \
 		   -Wl,--ignore-unresolved-symbol,__init_wut_stdcpp \
 		   -Wl,--ignore-unresolved-symbol,__fini_wut_stdcpp
 LIBS     := -lwups -lfunctionpatcher -lnotifications -lkernel -lmocha -lwut
