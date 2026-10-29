@@ -4,10 +4,7 @@ stages:
 build-plugin:
   stage: build
   script:
-    - docker info
-    - docker build --pull --tag klink-builder:$CI_JOB_ID .
-    - docker run --rm --volume "$CI_PROJECT_DIR:/app" klink-builder:$CI_JOB_ID
-    - docker image rm klink-builder:$CI_JOB_ID
+    - make -j"$(nproc)"
   artifacts:
     paths:
       - klink.wps
