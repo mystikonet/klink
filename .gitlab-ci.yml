@@ -3,9 +3,6 @@ stages:
 
 build-plugin:
   stage: build
-  hooks:
-    pre_get_sources_script:
-      - if [ -d "$CI_PROJECT_DIR" ]; then sudo chown -R "$(id -u):$(id -g)" "$CI_PROJECT_DIR"; fi
   script:
     - make -j"$(nproc)"
   artifacts:
