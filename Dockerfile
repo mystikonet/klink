@@ -1,4 +1,4 @@
-FROM nimlang/nim:2.2.12 AS nim
+FROM nimlang/nim:2.4.0 AS nim
 
 FROM ghcr.io/wiiu-env/devkitppc:20260504
 
