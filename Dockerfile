@@ -13,4 +13,4 @@ COPY --from=ghcr.io/wiiu-env/wiiupluginsystem:20260503 /artifacts $DEVKITPRO
 
 WORKDIR /app
 ENV PATH="/opt/nim/bin:${PATH}"
-CMD ["sh", "-c", "make -f Makefile -j$(nproc) && chown -R $(stat -c '%u:%g' /app) /app/build || true"]
+CMD ["sh", "-c", "nim r build.nim && chown -R $(stat -c '%u:%g' /app) /app/build /app/klink.elf /app/klink.wps"]

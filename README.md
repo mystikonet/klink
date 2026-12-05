@@ -15,22 +15,34 @@ To toggle whether you're connected to Nintendo Network, enter the plugin setting
 
 ## Building
 
-The Docker builder includes Nim 2.2.12, devkitPPC, wut, and WUPS.
+Build with:
 
-> [!NOTE]
-> Building with Docker is the reccomended method, building without it is not tested and is very tedious.
+```sh
+nim r build.nim
+```
 
-This generates PowerPC C from the Nim plugin module and produces `klink.wps` & `klink.elf`.
-For a debug build with WUPS logging enabled run `make clean && make DEBUG=1`.
+For debug builds or clean:
+
+```sh
+nim r build.nim --debug
+nim r build.nim --verbose-debug
+nim r build.nim clean
+```
+
+The script requires `DEVKITPRO` and the devkitPPC, WUT, WUMS, WUPS, portlibs, & `elf2rpl`.
+
+If you have previously used the Make method, then it will still work.
 
 ### Build with Docker
+
+The Docker builder includes Nim, devkitPPC, wut, and WUPS.
 
 ```sh
 docker build -t klink-builder .
 docker run --rm -v "$PWD:/app" klink-builder
 ```
 
-For a debug build or clean:
+The container uses the Nim builder by default. To use the Makefile instead:
 
 ```sh
 docker run --rm -v "$PWD:/app" klink-builder make DEBUG=1 -j"$(nproc)"
