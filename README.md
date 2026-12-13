@@ -33,6 +33,30 @@ The script requires `DEVKITPRO` and the devkitPPC, WUT, WUMS, WUPS, portlibs, & 
 
 If you have previously used the Make method, then it will still work.
 
+### Build the Kiscovery server
+
+The Kiscovery server powers the server behind the plugin.
+
+From the repo root, install its dependencies and build for release:
+
+```sh
+nimble install -d
+nimble build -d:release kiscovery
+```
+
+This creates the `kiscovery` executable in the repository root. Configure your
+env vars, then start the server with:
+
+```sh
+./kiscovery
+```
+
+For a debug build:
+
+```sh
+nim r -d:debug kiscovery
+```
+
 ### Build with Docker
 
 The Docker builder includes Nim, devkitPPC, wut, and WUPS.

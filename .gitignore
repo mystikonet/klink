@@ -2,3 +2,10 @@
 /klink.wps
 /klink.elf
 /klink.map
+/config.nims
+/nimble.develop
+/nimble.paths
+/nimbledeps/
+/server
+/kiscovery
+.env

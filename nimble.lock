@@ -1,0 +1,157 @@
+{
+  "version": 2,
+  "packages": {
+    "nim": {
+      "version": "2.2.12",
+      "vcsRevision": "d595ef18c7c4d5a3e5a8668509678e0569f78f6b",
+      "url": "https://github.com/nim-lang/Nim.git",
+      "downloadMethod": "git",
+      "dependencies": [],
+      "checksums": {
+        "sha1": "1ce02ec327934128234547c648d5ee3612c21b50"
+      }
+    },
+    "checksums": {
+      "version": "0.2.2",
+      "vcsRevision": "0845c735a9746188b2257ee2cff672eb6ec26e8a",
+      "url": "https://github.com/nim-lang/checksums",
+      "downloadMethod": "git",
+      "dependencies": [
+        "nim"
+      ],
+      "checksums": {
+        "sha1": "6357ab195ec23e0e0a54d4d8b5e0212456bf899e"
+      }
+    },
+    "cligen": {
+      "version": "1.12.0",
+      "vcsRevision": "23ea674752f38dab77ecf862d1f5525fa24179cb",
+      "url": "https://github.com/c-blake/cligen.git",
+      "downloadMethod": "git",
+      "dependencies": [
+        "nim"
+      ],
+      "checksums": {
+        "sha1": "8d08b5b6e8cf246aee5be409b7cc1c9fc80d62f4"
+      }
+    },
+    "logue": {
+      "version": "0.2.4",
+      "vcsRevision": "fdad43b69bc4517a3595d1a28e86161e8cfca614",
+      "url": "https://github.com/planety/logue",
+      "downloadMethod": "git",
+      "dependencies": [
+        "nim",
+        "cligen"
+      ],
+      "checksums": {
+        "sha1": "05b38d9fadb06c1cd7b25d9e18e39d443b799093"
+      }
+    },
+    "wepoll": {
+      "version": "0.1.2",
+      "vcsRevision": "07fb549ecf656f9aab957b78fb0d1e2d2e47a76f",
+      "url": "https://github.com/ringabout/wepoll",
+      "downloadMethod": "git",
+      "dependencies": [
+        "nim"
+      ],
+      "checksums": {
+        "sha1": "7c9818403ac159af1b3eced3f5d286e1f9c477d5"
+      }
+    },
+    "ioselectors": {
+      "version": "0.2.0",
+      "vcsRevision": "c9344036936a49db3ff1bce97e0896d6aabcf22d",
+      "url": "https://github.com/ringabout/ioselectors",
+      "downloadMethod": "git",
+      "dependencies": [
+        "nim",
+        "wepoll"
+      ],
+      "checksums": {
+        "sha1": "c6ab3f5cabc4a40f6cbeeb6701be0f3c6c23f6b1"
+      }
+    },
+    "httpx": {
+      "version": "0.3.8",
+      "vcsRevision": "47cb5e79c6070153240f7395134885a114b0f039",
+      "url": "https://github.com/ringabout/httpx",
+      "downloadMethod": "git",
+      "dependencies": [
+        "nim",
+        "ioselectors"
+      ],
+      "checksums": {
+        "sha1": "31ef637d4136a2c7deebce51c02c27145692d4f5"
+      }
+    },
+    "unicodedb": {
+      "version": "0.14.1",
+      "vcsRevision": "b70aac15a3fdc7647997bd6cd10bccd8b2c00e54",
+      "url": "https://github.com/nitely/nim-unicodedb",
+      "downloadMethod": "git",
+      "dependencies": [
+        "nim"
+      ],
+      "checksums": {
+        "sha1": "a9dc8cfd3c0546957d1a99d2c6ace8fc5034f330"
+      }
+    },
+    "regex": {
+      "version": "0.27.0",
+      "vcsRevision": "a0f1df6a6512340df9ababe59f55140c94a2200f",
+      "url": "https://github.com/nitely/nim-regex",
+      "downloadMethod": "git",
+      "dependencies": [
+        "nim",
+        "unicodedb"
+      ],
+      "checksums": {
+        "sha1": "30f7499a12c2a25a58591a4ace638afc843b37e0"
+      }
+    },
+    "nimcrypto": {
+      "version": "0.7.3",
+      "vcsRevision": "b3dbc9c4d08e58c5b7bfad6dc7ef2ee52f2f4c08",
+      "url": "https://github.com/cheatfate/nimcrypto",
+      "downloadMethod": "git",
+      "dependencies": [
+        "nim"
+      ],
+      "checksums": {
+        "sha1": "f72b90fe3f4da09efa482de4f8729e7ee4abea2f"
+      }
+    },
+    "cookiejar": {
+      "version": "0.3.1",
+      "vcsRevision": "372b0ab1a6036a9f48f7540e7f3090e61796d947",
+      "url": "https://github.com/planety/cookiejar",
+      "downloadMethod": "git",
+      "dependencies": [
+        "nim"
+      ],
+      "checksums": {
+        "sha1": "45a76c1af68cec85683a509c4743bb90632ded9f"
+      }
+    },
+    "prologue": {
+      "version": "0.6.10",
+      "vcsRevision": "2956ef2b2d03900c85770ec6a2a23c321c7e4acc",
+      "url": "",
+      "downloadMethod": "git",
+      "dependencies": [
+        "nim",
+        "regex",
+        "nimcrypto",
+        "cookiejar",
+        "logue",
+        "httpx"
+      ],
+      "checksums": {
+        "sha1": "365e137ec6325814cc25bd1c9dff4f6a9970b628"
+      }
+    }
+  },
+  "tasks": {}
+}
