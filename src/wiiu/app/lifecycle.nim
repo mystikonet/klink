@@ -27,10 +27,10 @@ proc klinkDeinitialize*() {.exportc: "klink_deinitialize", cdecl.} =
 proc klinkApplicationStart*() {.exportc: "klink_application_start", cdecl.} =
   modpackRead = false
   modpackDlcId = -1
+  resetAccountMemoryPatch()
   if refreshKiscovery(): installIosuPatches()
   patchLoadedOlv()
   patchP2p()
-  patchAccountMemory()
 
 proc klinkApplicationEnds*() {.exportc: "klink_application_ends", cdecl.} =
   discard

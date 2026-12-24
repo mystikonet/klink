@@ -1,10 +1,16 @@
 import ../core/runtime
 
+var accountMemoryPatchAttempted = false
+
 proc isAccountSettings*(): bool =
   titleId() in [0x000500101004B000'u64, 0x000500101004B100'u64, 0x000500101004B200'u64]
 
+proc resetAccountMemoryPatch*() =
+  accountMemoryPatchAttempted = false
+
 proc patchAccountMemory*() =
-  if not isAccountSettings(): return
+  if not isAccountSettings() or accountMemoryPatchAttempted: return
+  accountMemoryPatchAttempted = true
   const base = 0x10000000'u32
   const size = 0x10000000'u32
   let host = networkSetting(25'u32)

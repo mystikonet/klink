@@ -23,6 +23,8 @@ proc klinkFileOpened(target: cint, path: cstring, handle: uint32)
   if path == nil or target < 0 or target > 2: return
   let pathValue = $path
   if pathValue == RootCaPath and (target != 2 or isAccountSettings()):
+    if target == 2:
+      patchAccountMemory()
     caHandles[target] = handle
     caHandleActive[target] = true
   elif pathValue == InitialOmaPath:
