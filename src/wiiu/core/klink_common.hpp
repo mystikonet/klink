@@ -27,7 +27,7 @@
 #include <cstring>
 #include <vector>
 
-#define KLINK_PLUGIN_VERSION "0.3.1"
+#define KLINK_PLUGIN_VERSION "1.0.0-rc1"
 
 extern "C" void NimMain(void);
 extern "C" void klink_initialize(void);
