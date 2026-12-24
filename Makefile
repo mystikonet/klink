@@ -17,7 +17,12 @@ INCLUDES := src/wiiu
 WUT_ROOT := $(DEVKITPRO)/wut
 WUMS_ROOT := $(DEVKITPRO)/wums
 NIM_SOURCE := src/wiiu/plugin.nim
-NIM_FLAGS  := --cpu:powerpc --os:any --mm:arc -d:useMalloc -d:noSignalHandler --compileOnly --noMain
+klink_discovery_domain ?= $(shell sed -n 's/^[[:space:]]*klink_discovery_domain[[:space:]]*=[[:space:]]*//p' .env 2>/dev/null | tail -n 1)
+KLINK_DISCOVERY_HOST := $(patsubst %/,%,$(patsubst http://%,%,$(patsubst https://%,%,$(klink_discovery_domain))))
+KLINK_DISCOVERY_SCHEME := $(if $(filter http://%,$(klink_discovery_domain)),http,https)
+NIM_FLAGS  := --cpu:powerpc --os:any --mm:arc -d:useMalloc -d:noSignalHandler \
+              -d:DiscoveryHost=$(KLINK_DISCOVERY_HOST) -d:DiscoveryScheme=$(KLINK_DISCOVERY_SCHEME) \
+              --compileOnly --noMain
 
 CFLAGS   := -g -Wall -O2 -ffunction-sections $(MACHDEP)
 CFLAGS   += $(INCLUDE) -D__WIIU__ -D__WUT__ -D__WUPS__
@@ -73,6 +78,7 @@ export LIBPATHS   := $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 all: $(BUILD)
 
 nim: $(NIM_SOURCE) data/ca.pem
+	@test -n "$(klink_discovery_domain)" || { echo "Please set klink_discovery_domain in .env or the environment"; exit 1; }
 	@mkdir -p $(BUILD)/nimcache
 	$(NIM) c -d:release $(NIM_FLAGS) --nimcache:$(CURDIR)/$(BUILD)/nimcache $(NIM_SOURCE)
 

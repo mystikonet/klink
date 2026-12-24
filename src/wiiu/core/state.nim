@@ -1,5 +1,4 @@
 var
-  enabled* = true
   startupNotice* = true
   caHandles*: array[3, uint32]
   caHandleActive*: array[3, bool]

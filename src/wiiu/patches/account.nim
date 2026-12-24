@@ -7,7 +7,11 @@ proc patchAccountMemory*() =
   if not isAccountSettings(): return
   const base = 0x10000000'u32
   const size = 0x10000000'u32
-  discard replaceString(base, size, "saccount.nintendo.net", "saccount.mystiko.ink")
+  let host = networkSetting(25'u32)
+  if host != nil:
+    discard replaceString(base, size, "saccount.nintendo.net", $host)
   let oldEntry = makeAllowlist("https", "account.nintendo.net", [1'u8, 1, 1, 1])
-  let newEntry = makeAllowlist("https", "account.mystiko.ink", [1'u8, 1, 1, 1])
-  discard replaceFirst(base, size, oldEntry, newEntry)
+  let allowlist = networkSetting(7'u32)
+  if allowlist != nil:
+    let newEntry = makeAllowlist("https", $allowlist, [1'u8, 1, 1, 1])
+    discard replaceFirst(base, size, oldEntry, newEntry)

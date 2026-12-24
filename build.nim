@@ -52,6 +52,35 @@ proc removeGeneratedDir(path: string) =
   if dirExists(path):
     removeDir(path)
 
+proc pluginDiscoveryConfig(root: string): tuple[host, scheme: string] =
+  var domain = ""
+  if existsEnv("klink_discovery_domain"):
+    domain = getEnv("klink_discovery_domain")
+  else:
+    let envPath = root / ".env"
+    if fileExists(envPath):
+      for line in readFile(envPath).splitLines():
+        let entry = line.strip()
+        if entry.len == 0 or entry[0] == '#':
+          continue
+        let separator = entry.find('=')
+        if separator > 0 and entry[0 ..< separator].strip() == "klink_discovery_domain":
+          domain = entry[separator + 1 .. ^1].strip()
+
+  if domain.len == 0:
+    fail("Please set klink_discovery_domain in .env or the environment")
+  domain = domain.strip()
+  result.scheme = "https"
+  if domain.startsWith("https://"):
+    domain = if domain.len > "https://".len: domain["https://".len .. ^1] else: ""
+  elif domain.startsWith("http://"):
+    result.scheme = "http"
+    domain = if domain.len > "http://".len: domain["http://".len .. ^1] else: ""
+
+  result.host = domain
+  if result.host.endsWith("/"):
+    result.host.setLen(result.host.len - 1)
+
 proc clean(root: string) =
   removeGeneratedDir(root / "build")
   for path in ["klink.wps", "klink.elf", "klink.map"]:
@@ -126,6 +155,7 @@ proc build(root: string, debugMode: string) =
   ]
 
   let nimTool = findTool("nim", "NIM", @[])
+  let discovery = pluginDiscoveryConfig(root)
   let nimRoot = getEnv("NIM_ROOT")
   let nimLibraryRoot = if nimRoot.len > 0:
     nimRoot
@@ -149,6 +179,8 @@ proc build(root: string, debugMode: string) =
     "c", "-d:release",
     "--cpu:powerpc", "--os:any", "--mm:arc",
     "-d:useMalloc", "-d:noSignalHandler",
+    "-d:DiscoveryHost=" & discovery.host,
+    "-d:DiscoveryScheme=" & discovery.scheme,
     "--compileOnly", "--noMain",
     "--nimcache:" & nimCache,
     root / "src" / "wiiu" / "plugin.nim"

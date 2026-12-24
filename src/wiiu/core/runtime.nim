@@ -1,34 +1,3 @@
-const iosuPatches* = [
-  (0xE2282550'u32, "http://pushmore.wup.shop.mystiko.ink/pushmore/r/%s"),
-  (0xE229A0A0'u32, "http://npns-dev.c.app.mystiko.ink/bst.dat"),
-  (0xE229A0D0'u32, "http://npns-dev.c.app.mystiko.ink/bst2.dat"),
-  (0xE2281964'u32, "https://tagaya.wup.shop.mystiko.ink/tagaya/versionlist/%s/%s/%s"),
-  (0xE22819B4'u32, "https://tagaya.wup.shop.mystiko.ink/tagaya/versionlist/%s/%s/latest_version"),
-  (0xE2282584'u32, "http://pushmo.wup.shop.mystiko.ink/pushmo/d/%s/%u"),
-  (0xE22825B8'u32, "http://pushmo.wup.shop.mystiko.ink/pushmo/c/%u/%u"),
-  (0xE2282DB4'u32, "https://ecs.wup.shop.mystiko.ink/ecs/services/ECommerceSOAP"),
-  (0xE22830A0'u32, "https://ecs.wup.shop.mystiko.ink/ecs/services/ECommerceSOAP"),
-  (0xE22830E0'u32, "https://nus.wup.shop.mystiko.ink/nus/services/NetUpdateSOAP"),
-  (0xE2299990'u32, "nppl.app.mystiko.ink"),
-  (0xE229A600'u32, "https://pls.wup.shop.mystiko.ink/pls/upload"),
-  (0xE229A6AC'u32, "https://npvk-dev.app.mystiko.ink/reports"),
-  (0xE229A6D8'u32, "https://npvk.app.mystiko.ink/reports"),
-  (0xE229B1F4'u32, "https://npts.app.mystiko.ink/p01/tasksheet/%s/%s/%s/%s?c=%s&l=%s"),
-  (0xE229B238'u32, "https://npts.app.mystiko.ink/p01/tasksheet/%s/%s/%s?c=%s&l=%s"),
-  (0xE22AB2D8'u32, "https://idbe-wup.cdn.mystiko.ink/icondata/%02X/%016llX.idbe"),
-  (0xE22AB318'u32, "https://idbe-ctr.cdn.mystiko.ink/icondata/%02X/%016llX.idbe"),
-  (0xE22AB358'u32, "https://idbe-wup.cdn.mystiko.ink/icondata/%02X/%016llX-%d.idbe"),
-  (0xE22AB398'u32, "https://idbe-ctr.cdn.mystiko.ink/icondata/%02X/%016llX-%d.idbe"),
-  (0xE22B3EF8'u32, "https://ecs.c.shop.mystiko.ink"),
-  (0xE22B3F30'u32, "https://ecs.c.shop.mystiko.ink/ecs/services/ECommerceSOAP"),
-  (0xE22B3F70'u32, "https://ias.c.shop.mystiko.ink/ias/services/IdentityAuthenticationSOAP"),
-  (0xE22B3FBC'u32, "https://cas.c.shop.mystiko.ink/cas/services/CatalogingSOAP"),
-  (0xE22B3FFC'u32, "https://nus.c.shop.mystiko.ink/nus/services/NetUpdateSOAP"),
-  (0xE229DE0C'u32, "n.app.mystiko.ink"),
-  (0xE24B8A24'u32, "https://nppl.app.mystiko.ink/p01/policylist/1/1/UNK"),
-  (0xE31930D4'u32, "https://%s%saccount.mystiko.ink/v%u/api/")
-]
-
 proc Mocha_InitLibrary*(): cint {.importc, header: "<mocha/mocha.h>".}
 proc Mocha_DeInitLibrary*(): cint {.importc, header: "<mocha/mocha.h>".}
 proc Mocha_IOSUKernelWrite32*(address, value: uint32): cint {.importc, header: "<mocha/mocha.h>".}
@@ -44,6 +13,8 @@ proc titleVersion*(): uint16 {.importc: "klink_title_version", cdecl.}
 proc firmwareIs555OrNewer*(): bool {.importc: "klink_firmware_is_555_or_newer", cdecl.}
 proc consoleSerial*(output: cstring, capacity: uint32): bool {.importc: "klink_console_serial", cdecl.}
 proc showNotice*(text: cstring) {.importc: "klink_show_notice", cdecl.}
+proc networkSetting*(id: cuint): cstring {.importc: "klink_network_setting", cdecl.}
+proc selectedNetworkName*(): cstring {.importc: "klink_network_selected_name", cdecl.}
 
 proc bytesAt*(address: uint32): ptr UncheckedArray[uint8] {.inline.} =
   cast[ptr UncheckedArray[uint8]](address)

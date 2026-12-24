@@ -1,8 +1,6 @@
 import ../core/runtime
-import ../core/state
 
 proc patchP2p*() =
-  if not enabled: return
   let currentTitle = titleId()
   let version = titleVersion()
   let port = multiplayerPort()
