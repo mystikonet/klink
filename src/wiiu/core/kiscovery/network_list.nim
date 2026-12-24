@@ -1,4 +1,5 @@
 import std/[strutils, tables, xmlparser, xmltree]
+import pkg/checksums/sha1
 
 type KiscoveryNetwork = object
   slug: string
@@ -10,6 +11,7 @@ var
   selectedSlug: string
   latestError: string
   cachedEtag: string
+  cachedContentHash: string
 
 proc selectedNetworkIndex(): int =
   for index, network in networks:
@@ -17,10 +19,33 @@ proc selectedNetworkIndex(): int =
       return index
   -1
 
-proc parseNetworks(xml: string): seq[KiscoveryNetwork] =
+proc parseNetworks(xml, expectedHash: string, contentHash: var string): seq[KiscoveryNetwork] =
   let document = parseXml(xml)
   if document.kind != xnElement or document.tag != "k" or document.attr("op") != "urls":
     raise newException(ValueError, "response is not a Kiscovery URL list")
+
+  let rootHash = document.attr("hash").toUpperAscii()
+  if not isValidSha1Hash(rootHash):
+    raise newException(ValueError, "Kiscovery url list has no valid SHA-1 hash")
+  if expectedHash.len > 0 and
+      (not isValidSha1Hash(expectedHash) or rootHash != expectedHash.toUpperAscii()):
+    raise newException(ValueError, "Kiscovery hash header does not match the XML hash") # compromised server ?
+
+  let rootEnd = xml.find('>')
+  let hashAttributeStart = xml.find(" hash=\"")
+  if rootEnd < 0 or hashAttributeStart < 0 or hashAttributeStart >= rootEnd:
+    raise newException(ValueError, "Kiscovery URL list has no hash attribute") # same as below comment
+  let hashValueStart = hashAttributeStart + " hash=\"".len
+  let hashValueEnd = xml.find('"', hashValueStart)
+  if hashValueEnd < 0 or hashValueEnd >= rootEnd or
+      xml[hashValueStart ..< hashValueEnd].toUpperAscii() != rootHash:
+    raise newException(ValueError, "Kiscovery XML hash attribute is malformed") # assume packet damage and drop that shit
+                                                                                # (so we don't patch bs)
+
+  let unhashedXml = xml[0 ..< hashAttributeStart] & xml[hashValueEnd + 1 .. ^1]
+  if $secureHash(unhashedXml) != rootHash:
+    raise newException(ValueError, "Kiscovery XML hash validation failed")
+  contentHash = rootHash
 
   for node in document:
     if node.kind != xnElement or node.tag != "n":
@@ -62,12 +87,19 @@ proc clearNetworkError*() =
 proc hasNetworkCache*(): bool =
   networks.len > 0
 
+proc networkCacheHashMatches*(contentHash: string): bool =
+  isValidSha1Hash(contentHash) and cachedContentHash.len > 0 and
+    cachedContentHash == contentHash.toUpperAscii()
+
 proc setNetworkCacheEtag*(etag: string) =
   cachedEtag = etag
 
-proc loadNetworkList*(xml: string): bool =
+proc loadNetworkList*(xml: string, expectedHash = ""): bool =
   try:
-    networks = parseNetworks(xml)
+    var contentHash: string
+    let updatedNetworks = parseNetworks(xml, expectedHash, contentHash)
+    networks = updatedNetworks
+    cachedContentHash = contentHash
     if selectedNetworkIndex() < 0:
       selectedSlug = networks[0].slug
     clearNetworkError()

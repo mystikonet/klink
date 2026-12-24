@@ -3,6 +3,7 @@ import std/strutils
 type HttpResponse* = object
   statusCode*: int
   etag*: string
+  contentHash*: string
   body*: string
 
 proc decodeChunked(body: string): string =
@@ -59,6 +60,8 @@ proc parseHttpResponse*(response: string): HttpResponse =
       isChunked = value.toLowerAscii() == "chunked"
     elif name == "etag":
       result.etag = value
+    elif name == "x-content-hash":
+      result.contentHash = value
 
   let bodyStart = headerEnd + 4
   let responseBody = response.substr(bodyStart)

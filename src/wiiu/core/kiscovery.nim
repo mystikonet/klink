@@ -39,7 +39,10 @@ proc refreshKiscovery*(): bool {.exportc: "klink_fetch_kiscovery", cdecl.} =
     let parsed = parseHttpResponse($response)
     case parsed.statusCode
     of 200:
-      if loadNetworkList(parsed.body):
+      if parsed.contentHash.len == 0:
+        setNetworkError("Kiscovery isnt returning hash! Hold up. Wait a minute, something aint right.")
+        false
+      elif loadNetworkList(parsed.body, parsed.contentHash):
         if not storePersistedUrls(parsed.etag.cstring, parsed.body.cstring):
           stderr.writeLine("Klink: could not persist the updated Kiscovery cache")
         setNetworkCacheEtag(parsed.etag)
@@ -47,7 +50,7 @@ proc refreshKiscovery*(): bool {.exportc: "klink_fetch_kiscovery", cdecl.} =
       else:
         false
     of 304:
-      if hasNetworkCache():
+      if hasNetworkCache(): # TODO: should we check the hash again even if its 304?
         clearNetworkError()
         true
       else:
